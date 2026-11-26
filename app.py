@@ -1,6 +1,6 @@
 """Funny Moments - Chumby image server (step 1: test image)."""
 import os
-from nhl import get_nhl_jpeg
+from nhl import get_nhl_jpeg, get_nhl_standings_jpeg
 from nws import get_nws_jpeg
 from flask import Flask, Response, abort, send_file
 
@@ -53,6 +53,18 @@ def chumby_nhl(team):
         data = get_nhl_jpeg(team)
     except ValueError:
         abort(404)
+    except Exception:
+        app.logger.exception("nhl render failed")
+        abort(502)
+    resp = Response(data, mimetype="image/jpeg")
+    resp.headers["Cache-Control"] = "no-store, max-age=0"
+    return resp
+
+@app.route("/chumby/nhl/standings/<team>")
+def chumby_nhl_standings(team):
+    try:
+        print("team is... "+team)
+        data = get_nhl_standings_jpeg(team)
     except Exception:
         app.logger.exception("nhl render failed")
         abort(502)
