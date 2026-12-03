@@ -27,6 +27,7 @@ BASE = "https://api-web.nhle.com/v1"
 CACHE_SECS = 300
 
 _jpeg_cache = {}      # team -> (timestamp, jpeg bytes)
+_jpeg_st_cache = {}
 _logo_cache = {}      # logo url -> RGBA image, kept for the life of the worker
 
 def next_game(team):
@@ -188,7 +189,7 @@ def get_nhl_standings_jpeg(team):
         raise ValueError("bad team code")
 
     now = time.time()
-    cached = _jpeg_cache.get(team)
+    cached = _jpeg_st_cache.get(team)
     if cached and now - cached[0] < CACHE_SECS:
         return cached[1]
 
@@ -198,5 +199,5 @@ def get_nhl_standings_jpeg(team):
         if cached:            # NHL API down? serve the last good image
             return cached[1]
         raise
-    _jpeg_cache[team] = (now, data)
+    _jpeg_st_cache[team] = (now, data)
     return data
